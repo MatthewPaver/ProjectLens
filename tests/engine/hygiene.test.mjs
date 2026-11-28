@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
 const RESEARCH = path.resolve(REPO, "../research_notes/Real case tests/projectlens-inputs");
+const NEEDS_FIXTURES = fs.existsSync(RESEARCH) ? {} : { skip: "needs local fixtures in ../research_notes/Real case tests/projectlens-inputs" };
 const require = createRequire(import.meta.url);
 const engine = require(path.join(REPO, "docs/engine/projectlens-engine.js"));
 
@@ -31,7 +32,7 @@ describe("real-export hygiene", () => {
     assert.equal(decoded.encoding, "windows-1252");
   });
 
-  it("listProjects finds 2+ projects in the multi-project variant", () => {
+  it("listProjects finds 2+ projects in the multi-project variant", NEEDS_FIXTURES, () => {
     assert.equal(typeof engine.listProjects, "function");
     const text = fs.readFileSync(path.join(RESEARCH, "variants/R4-multiproject/two-projects.xer"), "utf8");
     const projects = engine.listProjects(text);
@@ -39,7 +40,7 @@ describe("real-export hygiene", () => {
     assert.ok(projects.every(p => p.projId && p.activityCount >= 0));
   });
 
-  it("completed-work-only update does not raise Evidence gap for blank float", () => {
+  it("completed-work-only update does not raise Evidence gap for blank float", NEEDS_FIXTURES, () => {
     // R1 current has blank float on completed activities — that must not be an evidence gap.
     const previous = engine.parseXerAssurance(
       fs.readFileSync(path.join(RESEARCH, "variants/R1-airport-terminal2/previous.xer"), "utf8"),
@@ -60,7 +61,7 @@ describe("real-export hygiene", () => {
     );
   });
 
-  it("6,977-activity file compares in under 2000 ms", () => {
+  it("6,977-activity file compares in under 2000 ms", NEEDS_FIXTURES, () => {
     const prevPath = path.join(RESEARCH, "variants/R2-rehab-large/previous.xer");
     const curPath = path.join(RESEARCH, "variants/R2-rehab-large/current.xer");
     const prevText = fs.readFileSync(prevPath);

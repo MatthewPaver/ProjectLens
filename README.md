@@ -26,7 +26,7 @@ node bin/projectlens.mjs compare \
 
 Replace the export paths and pasted text with your own files. [The guide](docs/USE_ON_YOUR_OWN_SCHEDULES.md) covers formats, batch comparisons and exit codes.
 
-**Measured results (reproduce with `npm run bench`):** across all five sets of real published UK government project data (172 cases), the check catches **47 of 52** labelled contradictions, including updates that say nothing about a moved finish, and wrongly flags **5 of 63** updates that do explain the move. Set 5 alone moved from 3 of 10 contradictions caught to 7 of 10 after the 28 Nov "silent update" rule, so set 5 has now shaped the rules too; no unseen set has been scored since. Do not treat any of these totals as production accuracy. Cases and sources: [bench/real-cases/](bench/real-cases/).
+**Measured results (reproduce with `npm run bench`):** across all five sets of real published UK government project data (172 cases), the check catches **47 of 52** labelled contradictions (11 of them are updates that never mention a moved finish, reported as a separate "not mentioned" finding), and wrongly flags **5 of 63** updates that do explain the move. Set 5 alone moved from 3 of 10 contradictions caught to 7 of 10 after the 28 Nov "silent update" rule, so set 5 has now shaped the rules too; no unseen set has been scored since. Do not treat any of these totals as production accuracy. Cases and sources: [bench/real-cases/](bench/real-cases/).
 
 **Browser:** [Open the example review](https://matthewpaver.github.io/ProjectLens/change-assurance.html), then select **Try the example project** (made-up Northstar) or use your own schedules. No install or account needed. The browser also records a human decision and its conditions.
 
