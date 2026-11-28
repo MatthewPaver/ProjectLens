@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
 const RESEARCH = path.resolve(REPO, "../research_notes/Real case tests/projectlens-inputs");
+const NEEDS_FIXTURES = fs.existsSync(RESEARCH) ? {} : { skip: "needs local fixtures in ../research_notes/Real case tests/projectlens-inputs" };
 const require = createRequire(import.meta.url);
 const engine = require(path.join(REPO, "docs/engine/projectlens-engine.js"));
 
@@ -41,7 +42,7 @@ describe("matchProjects", () => {
     assert.equal(typeof engine.matchProjects, "function");
   });
 
-  it("same real-xer with rewritten proj_id and name scores same", () => {
+  it("same real-xer with rewritten proj_id and name scores same", NEEDS_FIXTURES, () => {
     const original = read("xer-splitter-airport/airport.xer");
     const rewritten = rewriteIdentity(original, { projId: "99999", shortName: "TERMINAL-2-UPD01" });
     const previous = engine.parseXerAssurance(original, "airport.xer");
@@ -54,7 +55,7 @@ describe("matchProjects", () => {
     assert.ok(match.shared > 0);
   });
 
-  it("two unrelated real-xer files score different", () => {
+  it("two unrelated real-xer files score different", NEEDS_FIXTURES, () => {
     const a = engine.parseXerAssurance(read("ashspace-sample/sample.xer"), "ashspace.xer");
     const b = engine.parseXerAssurance(read("p6-analyzer-example/example_xer_file.xer"), "example.xer");
     const match = engine.matchProjects(a, b);

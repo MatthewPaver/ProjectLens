@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ProjectLens local CLI — compare two schedules, or batch a folder by project.
- * No network calls. Exit 0 = no contradiction, 1 = contradiction found, 3 = input error.
+ * No network calls. Exit 0 = nothing to review, 1 = contradiction or unmentioned finish move found, 3 = input error.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -84,6 +84,7 @@ function comparePair(previous, current, narrative, { confirmedMatch = true } = {
     dataDatePrevious: iso(previous.project.dataDate),
     dataDateCurrent: iso(current.project.dataDate),
     contradiction: Boolean(claims.contradiction) || review.blockers.some(b => b.type === "Contradiction"),
+    unmentionedMove: Boolean(claims.silentMove),
     narrativeClaim: claims.stable[0]?.phrase || claims.movesStated[0] && "move stated" || "",
     claim: engine.findingSentence(claims, {
       currentFinish: current.project.scheduledFinish,
@@ -151,7 +152,7 @@ function cmdCompare(args) {
     fail(error.message || String(error));
   }
   process.stdout.write(formatResult(result, format));
-  process.exit(result.contradiction ? 1 : 0);
+  process.exit(result.contradiction || result.unmentionedMove ? 1 : 0);
 }
 
 function listScheduleFiles(dir) {
@@ -203,7 +204,7 @@ function cmdBatch(args) {
       const current = group[i].schedule;
       try {
         const result = comparePair(previous, current, narrative);
-        anyContradiction = anyContradiction || result.contradiction;
+        anyContradiction = anyContradiction || result.contradiction || result.unmentionedMove;
         rows.push({
           project: result.project,
           previous_date: result.dataDatePrevious,

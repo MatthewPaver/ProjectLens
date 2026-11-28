@@ -11,6 +11,7 @@ import { describe, it } from "node:test";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
 const RESEARCH = path.resolve(REPO, "../research_notes/Real case tests/projectlens-inputs");
+const NEEDS_FIXTURES = fs.existsSync(RESEARCH) ? {} : { skip: "needs local fixtures in ../research_notes/Real case tests/projectlens-inputs" };
 const require = createRequire(import.meta.url);
 
 const DEFAULT_RULES = {
@@ -126,7 +127,12 @@ describe("ProjectLensEngine parity with origin/main", () => {
     }
   });
 
-  it("matches Northstar assurance and schedule-review outputs", () => {
+  it("matches Northstar assurance and schedule-review outputs", t => {
+    // origin/main now ships the shared engine, so the old inline page engines this compared against are gone.
+    if (!gitShow("docs/xer-review.js").includes("function numberValue(")) {
+      t.skip("origin/main no longer has the inline page engines this parity check compares against");
+      return;
+    }
     const legacy = loadLegacyEngines();
     const engine = loadEngine();
     const prevPath = path.join(REPO, "docs/demo/northstar-previous.xer");
@@ -159,7 +165,7 @@ describe("ProjectLensEngine parity with origin/main", () => {
     assert.ok(engReviewR.conflicts.some(c => /contradiction/i.test(c.type)));
   });
 
-  it("parses the seven real public XER samples like origin/main", () => {
+  it("parses the seven real public XER samples like origin/main", NEEDS_FIXTURES, () => {
     const legacy = loadLegacyEngines();
     const engine = loadEngine();
     for (const rel of REAL_XER_SEVEN) {
