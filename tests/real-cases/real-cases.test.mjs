@@ -75,9 +75,15 @@ function runCase(caseDef) {
 
 describe("public real-case regression", () => {
   for (const caseDef of CASES) {
-    it(caseDef.title, () => {
+    it(caseDef.title, t => {
       const actual = runCase(caseDef);
       if (actual.skipped) {
+        // No fixture folder at all means the local research data is not installed on this machine.
+        if (!fs.existsSync(RESEARCH)) {
+          results.push({ ...caseDef, status: "skipped", detail: actual.reason });
+          t.skip("needs local fixtures in ../research_notes/Real case tests/projectlens-inputs");
+          return;
+        }
         if (caseDef.optional || caseDef.pairFilter) {
           results.push({ ...caseDef, status: "skipped", detail: actual.reason });
           return;

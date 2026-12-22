@@ -10,10 +10,12 @@ import { describe, it } from "node:test";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
 const RESEARCH = path.resolve(REPO, "../research_notes/Real case tests/projectlens-inputs");
+const NEEDS_FIXTURES = fs.existsSync(RESEARCH) ? {} : { skip: "needs local fixtures in ../research_notes/Real case tests/projectlens-inputs" };
 const require = createRequire(import.meta.url);
 const engine = require(path.join(REPO, "docs/engine/projectlens-engine.js"));
 
-const pairs = JSON.parse(fs.readFileSync(path.join(RESEARCH, "gmpp_pairs.json"), "utf8"));
+const pairsPath = path.join(RESEARCH, "gmpp_pairs.json");
+const pairs = fs.existsSync(pairsPath) ? JSON.parse(fs.readFileSync(pairsPath, "utf8")) : [];
 
 describe("explained moves retain historical dates and capability scope", () => {
   for (const predicate of ["was previously scheduled", "was originally expected"]) {
@@ -58,7 +60,7 @@ describe("detectScheduleClaims", () => {
     assert.ok(rules.movePhrases.includes("correction of published position"));
   });
 
-  it("Land ISTAR 2025→2026: date in narrative mismatches current finish", () => {
+  it("Land ISTAR 2025→2026: date in narrative mismatches current finish", NEEDS_FIXTURES, () => {
     const p = pair(/ISTAR/i, 2025, 2026);
     const result = engine.detectScheduleClaims(p.narrative, {
       currentFinish: p.curEnd,
@@ -67,7 +69,7 @@ describe("detectScheduleClaims", () => {
     assert.equal(result.contradiction?.kind, "date-mismatch");
   });
 
-  it("E7 Wedgetail 2025→2026: contradiction while finish moved", () => {
+  it("E7 Wedgetail 2025→2026: contradiction while finish moved", NEEDS_FIXTURES, () => {
     const p = pair(/Wedgetail/i, 2025, 2026);
     const result = engine.detectScheduleClaims(p.narrative, {
       currentFinish: p.curEnd,
@@ -77,7 +79,7 @@ describe("detectScheduleClaims", () => {
     assert.ok(["says-unchanged", "date-mismatch"].includes(result.contradiction.kind));
   });
 
-  it("E7 Wedgetail 2021→2022: stated move suppresses contradiction", () => {
+  it("E7 Wedgetail 2021→2022: stated move suppresses contradiction", NEEDS_FIXTURES, () => {
     const p = pair(/Wedgetail/i, 2021, 2022);
     const result = engine.detectScheduleClaims(p.narrative, {
       currentFinish: p.curEnd,
@@ -117,7 +119,7 @@ describe("detectScheduleClaims", () => {
     }
   });
 
-  it("gives no contradiction when a stated move lands on the published finish", () => {
+  it("gives no contradiction when a stated move lands on the published finish", NEEDS_FIXTURES, () => {
     // Round 2 N3: a move only suppresses when it lands on currentFinish (within 14 days).
     const candidates = pairs.filter(p => Math.abs(p.deltaDays) >= 7 && (p.explainsCorrection || (p.mentionsMove && !p.claimsSame)));
     assert.ok(candidates.length > 0);

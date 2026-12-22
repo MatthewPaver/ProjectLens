@@ -22,7 +22,8 @@ for (const file of sets) {
   let right = 0;
   for (const p of pairs) {
     const r = E.detectScheduleClaims(p.narrative || '', { previousFinish: p.prevEnd, currentFinish: p.curEnd });
-    const got = r.contradiction ? 'contradiction' : (r.publishedDateCheck ? 'published-date-check' : 'none');
+    // A silent update (finish moved, never mentioned) counts as catching a contradiction; it is reported separately in the CLI and browser.
+    const got = r.contradiction || r.silentMove ? 'contradiction' : (r.publishedDateCheck ? 'published-date-check' : 'none');
     const want = p.label === 'contradiction' || p.label === 'published-date-check' ? p.label : 'none';
     const ok = got === want;
     byLabel[p.label] ||= [0, 0];

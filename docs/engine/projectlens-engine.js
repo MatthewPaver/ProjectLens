@@ -1271,6 +1271,14 @@ function detectScheduleClaims(text, { currentFinish = null, previousFinish = nul
   // A move that lands on the published finish clears any contradiction.
   if (landed) contradiction = null;
 
+  // Separate from a contradiction: the finish moved more than 14 days and the update never mentions any change.
+  // ponytail: loose wording check on purpose; any change language (or "not on track") counts as mentioned, so a person reads it.
+  const mentionsChange = /\b(?:delay\w*|slip\w*|revis\w*|extend\w*|extension|push\w*|behind|later|moved?|movement|change[sd]?|re-?baselin\w*|re-?profil\w*|re-?phas\w*|re-?plan\w*|re-?approv\w*|end[\s-]?date|completion date|closed|closure|rebalanc\w*|deferr?\w*|postpon\w*|reschedul\w*|not\s+(?:on|in\s+line))\b/i.test(source);
+  const silentMove = !contradiction && !publishedDateCheck && finishMoved && !covered && !mentionsChange
+    && Math.abs(dayDeltaIso(currentFinish, previousFinish)) > 14
+    ? { detail: `The finish moved from ${toIsoDay(previousFinish)} to ${toIsoDay(currentFinish)}, and the update does not mention it.` }
+    : null;
+
   // A previous-finish that disagrees with previousFinish is a note, not a contradiction.
   let previousDateNote = null;
   const previous = toIsoDay(previousFinish);
@@ -1317,6 +1325,7 @@ function detectScheduleClaims(text, { currentFinish = null, previousFinish = nul
     contradiction,
     previousDateNote,
     publishedDateCheck,
+    silentMove,
     evidence,
   };
 }
@@ -1334,6 +1343,9 @@ function findingSentence(claims, { currentFinish = null, previousFinish = null }
   if (claims.contradiction) {
     if (claims.evidence.narrativeDate) return `The narrative gives the end date as ${narrativeDate}; the published end date is ${formatDate(parseDate(currentFinish))}. Check which is current.`;
     return claims.contradiction.detail;
+  }
+  if (claims.silentMove) {
+    return `The update does not mention the finish date moving. The schedule's finish moved from ${formatDate(parseDate(previousFinish))} to ${formatDate(parseDate(currentFinish))} (${dayDeltaIso(currentFinish, previousFinish)} days).`;
   }
   if (dayDeltaIso(currentFinish, previousFinish) && moveCoversCurrent(claims.movesStated, currentFinish, previousFinish)) return "The narrative explains the move.";
   return null;
