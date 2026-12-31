@@ -8,4 +8,4 @@ langgraph>=0.2,<0.4
 langchain-core>=0.3,<0.4
 langchain-google-genai>=2.0,<3.0
 langsmith>=0.1,<0.4
-numpy>=1.23,<1.27
+numpy>=2.0,<3.0
